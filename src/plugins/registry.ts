@@ -8,6 +8,12 @@ const TaskCardsView = lazy(() =>
 const TruthDareView = lazy(() =>
   import('./truth-dare/TruthDareView').then(module => ({ default: module.TruthDareView }))
 );
+const MineView = lazy(() =>
+  import('./mine/MineView').then(module => ({ default: module.MineView }))
+);
+const DiceView = lazy(() =>
+  import('./dice/DiceView').then(module => ({ default: module.DiceView }))
+);
 
 export const GAME_PLUGINS: GamePlugin[] = [
   {
@@ -45,22 +51,24 @@ export const GAME_PLUGINS: GamePlugin[] = [
   {
     id: 'mine',
     name: '扫雷模式',
-    description: '翻开隐藏方格，遇到雷就要抽任务',
+    description: '翻开 6×6 方格执行任务，翻到炸弹由对方指定任务类型',
     icon: Bomb,
     accent: 'from-[#FF453A] to-[#FF9F0A]',
-    tags: ['翻格', '真心话', '后续加入'],
+    tags: ['6×6 方格', '真心话', '炸弹'],
     requiresThemes: true,
-    status: 'planned'
+    status: 'ready',
+    component: MineView
   },
   {
     id: 'dice',
     name: '亲密骰子',
-    description: '两枚骰子组合动作与部位，轮流执行',
+    description: '两枚骰子组合动作与部位，轮流出题',
     icon: Dices,
     accent: 'from-[#30D158] to-[#0A84FF]',
-    tags: ['骰子', '后续加入'],
-    requiresThemes: true,
-    status: 'planned'
+    tags: ['骰子', '动作 × 部位'],
+    requiresThemes: false,
+    status: 'ready',
+    component: DiceView
   },
   {
     id: 'pose',
