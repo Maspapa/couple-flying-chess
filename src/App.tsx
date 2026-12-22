@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { Github } from 'lucide-react';
 import { useGameState } from './hooks/useGameState';
 import { TaskEventData } from './types';
 import { HomeView } from './components/views/HomeView';
 import { GameView } from './components/views/GameView';
 import { ThemesView } from './components/views/ThemesView';
+import { ExtensionsView } from './components/views/ExtensionsView';
+import { GAME_PLUGINS } from './plugins/registry';
 import { ThemeSelectorModal } from './components/modals/ThemeSelectorModal';
 import { TaskCardModal } from './components/modals/TaskCardModal';
 import { WinModal } from './components/modals/WinModal';
@@ -40,6 +42,12 @@ function App() {
   const [isCreateThemeModalOpen, setIsCreateThemeModalOpen] = useState(false);
   const [editingThemeId, setEditingThemeId] = useState<string | null>(null);
   const [aiImportThemeId, setAiImportThemeId] = useState<string | null>(null);
+  const [activePluginId, setActivePluginId] = useState<string | null>(null);
+
+  const activePlugin = GAME_PLUGINS.find(plugin => plugin.id === activePluginId) ?? null;
+  const ActivePluginView = activePlugin?.component ?? null;
+  const headerTitle = activePlugin?.name ?? (state.view === 'extensions' ? '玩法扩展' : '情侣飞行棋');
+  const taskCount = state.themes.reduce((total, theme) => total + theme.tasks.length, 0);
 
   const handleSelectTheme = (playerId: number) => {
     setSelectedPlayerId(playerId);
@@ -82,8 +90,22 @@ function App() {
     setWinnerId(id);
   };
 
-  const handleNavigate = (view: 'home' | 'themes') => {
+  const handleNavigate = (view: 'home' | 'extensions' | 'themes') => {
+    setActivePluginId(null);
     switchView(view);
+  };
+
+  const handleOpenPlugin = (pluginId: string) => {
+    const plugin = GAME_PLUGINS.find(item => item.id === pluginId);
+    if (!plugin || plugin.status !== 'ready') return;
+    if (plugin.id === 'flying-chess') {
+      setActivePluginId(null);
+      switchView('home');
+      return;
+    }
+    if (!plugin.component) return;
+    setActivePluginId(plugin.id);
+    switchView('extensions');
   };
 
   const handleBackFromGame = () => {
@@ -106,7 +128,7 @@ function App() {
             <div className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-1">
               Couple's Game
             </div>
-            <h1 className="text-3xl font-bold text-white tracking-tight">情侣飞行棋</h1>
+            <h1 className="text-3xl font-bold text-white tracking-tight">{headerTitle}</h1>
           </div>
           <div className="flex flex-col items-end gap-2 mt-1">
             <a
@@ -140,6 +162,7 @@ function App() {
               themes={state.themes}
               onSelectTheme={handleSelectTheme}
               onStartGame={handleStartGame}
+              onOpenExtensions={() => handleNavigate('extensions')}
             />
           </div>
 
@@ -156,6 +179,36 @@ function App() {
               onEditTheme={themeId => setEditingThemeId(themeId)}
               onImportThemes={importThemes}
             />
+          </div>
+
+          <div
+            className={`absolute inset-0 flex flex-col min-h-0 px-6 pt-4 transition-all duration-500 ease-in-out ${
+              state.view === 'extensions'
+                ? 'translate-x-0 opacity-100'
+                : 'opacity-0 pointer-events-none translate-x-full'
+            }`}
+          >
+            {ActivePluginView ? (
+              <Suspense
+                fallback={<div className="flex-1 grid place-items-center text-sm text-gray-500">加载玩法…</div>}
+              >
+                <ActivePluginView
+                  players={state.players}
+                  themes={state.themes}
+                  onSelectTheme={handleSelectTheme}
+                  onBack={() => setActivePluginId(null)}
+                />
+              </Suspense>
+            ) : (
+              <ExtensionsView
+                plugins={GAME_PLUGINS}
+                themeCount={state.themes.length}
+                taskCount={taskCount}
+                onOpenPlugin={handleOpenPlugin}
+                onManageThemes={() => handleNavigate('themes')}
+                onImportThemes={importThemes}
+              />
+            )}
           </div>
         </main>
 

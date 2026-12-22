@@ -1,0 +1,75 @@
+import { lazy } from 'react';
+import { Bomb, Dice5, Dices, ImageIcon, Layers3, Sparkles } from 'lucide-react';
+import type { GamePlugin } from './types';
+
+const TaskCardsView = lazy(() =>
+  import('./task-cards/TaskCardsView').then(module => ({ default: module.TaskCardsView }))
+);
+const TruthDareView = lazy(() =>
+  import('./truth-dare/TruthDareView').then(module => ({ default: module.TruthDareView }))
+);
+
+export const GAME_PLUGINS: GamePlugin[] = [
+  {
+    id: 'flying-chess',
+    name: '情侣飞行棋',
+    description: '掷骰子走格，落到幸运格或陷阱格触发任务',
+    icon: Dice5,
+    accent: 'from-[#0A84FF] to-[#5E5CE6]',
+    tags: ['当前玩法', '骰子', '49 格'],
+    requiresThemes: true,
+    status: 'ready'
+  },
+  {
+    id: 'task-cards',
+    name: '任务卡牌',
+    description: '不用骰子，双方轮流从自己的主题包里抽任务卡',
+    icon: Layers3,
+    accent: 'from-[#FF9F0A] to-[#FF375F]',
+    tags: ['抽卡', '双人轮流'],
+    requiresThemes: true,
+    status: 'ready',
+    component: TaskCardsView
+  },
+  {
+    id: 'truth-dare',
+    name: '真心话大冒险',
+    description: '轮到谁，谁选真心话或大冒险，从内置题库随机抽题',
+    icon: Sparkles,
+    accent: 'from-[#BF5AF2] to-[#FF375F]',
+    tags: ['真心话', '大冒险', '内置题库'],
+    requiresThemes: false,
+    status: 'ready',
+    component: TruthDareView
+  },
+  {
+    id: 'mine',
+    name: '扫雷模式',
+    description: '翻开隐藏方格，遇到雷就要抽任务',
+    icon: Bomb,
+    accent: 'from-[#FF453A] to-[#FF9F0A]',
+    tags: ['翻格', '真心话', '后续加入'],
+    requiresThemes: true,
+    status: 'planned'
+  },
+  {
+    id: 'dice',
+    name: '亲密骰子',
+    description: '两枚骰子组合动作与部位，轮流执行',
+    icon: Dices,
+    accent: 'from-[#30D158] to-[#0A84FF]',
+    tags: ['骰子', '后续加入'],
+    requiresThemes: true,
+    status: 'planned'
+  },
+  {
+    id: 'pose',
+    name: '姿势卡',
+    description: '轮流抽取姿势图片卡',
+    icon: ImageIcon,
+    accent: 'from-[#FFD60A] to-[#FF375F]',
+    tags: ['图卡', '后续加入'],
+    requiresThemes: false,
+    status: 'planned'
+  }
+];

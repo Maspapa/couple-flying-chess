@@ -1,62 +1,51 @@
-import { GamepadIcon, Layers } from 'lucide-react';
+import { GamepadIcon, Layers, Puzzle } from 'lucide-react';
+import type { AppView } from '../types';
 
 interface BottomNavProps {
-  activeView: 'home' | 'game' | 'themes';
-  onNavigate: (view: 'home' | 'themes') => void;
+  activeView: AppView;
+  onNavigate: (view: 'home' | 'extensions' | 'themes') => void;
 }
+
+const tabs = [
+  { view: 'home', label: '游戏', icon: GamepadIcon },
+  { view: 'extensions', label: '扩展', icon: Puzzle },
+  { view: 'themes', label: '题库', icon: Layers }
+] as const;
 
 export function BottomNav({ activeView, onNavigate }: BottomNavProps) {
   return (
     <nav className="h-[84px] ios-glass border-t border-white/5 flex items-start justify-around pt-3 shrink-0 z-50">
-      <button
-        className={`group flex flex-col items-center gap-1 w-16 transition-opacity ${
-          activeView === 'home' || activeView === 'game' ? 'opacity-100' : 'opacity-50'
-        }`}
-        onClick={() => onNavigate('home')}
-      >
-        <GamepadIcon
-          className={`transition-colors ${
-            activeView === 'home' || activeView === 'game'
-              ? 'text-white'
-              : 'text-gray-400 group-hover:text-white'
-          }`}
-          size={26}
-        />
-        <span
-          className={`text-[10px] font-medium transition-colors ${
-            activeView === 'home' || activeView === 'game'
-              ? 'text-white'
-              : 'text-gray-400 group-hover:text-white'
-          }`}
-        >
-          游戏
-        </span>
-      </button>
+      {tabs.map(tab => {
+        const Icon = tab.icon;
+        const active =
+          tab.view === 'home'
+            ? activeView === 'home' || activeView === 'game'
+            : activeView === tab.view;
 
-      <button
-        className={`group flex flex-col items-center gap-1 w-16 transition-opacity ${
-          activeView === 'themes' ? 'opacity-100' : 'opacity-50'
-        }`}
-        onClick={() => onNavigate('themes')}
-      >
-        <Layers
-          className={`transition-colors ${
-            activeView === 'themes'
-              ? 'text-white'
-              : 'text-gray-400 group-hover:text-white'
-          }`}
-          size={26}
-        />
-        <span
-          className={`text-[10px] font-medium transition-colors ${
-            activeView === 'themes'
-              ? 'text-white'
-              : 'text-gray-400 group-hover:text-white'
-          }`}
-        >
-          题库
-        </span>
-      </button>
+        return (
+          <button
+            key={tab.view}
+            className={`group flex flex-col items-center gap-1 w-16 transition-opacity ${
+              active ? 'opacity-100' : 'opacity-50'
+            }`}
+            onClick={() => onNavigate(tab.view)}
+          >
+            <Icon
+              className={`transition-colors ${
+                active ? 'text-white' : 'text-gray-400 group-hover:text-white'
+              }`}
+              size={26}
+            />
+            <span
+              className={`text-[10px] font-medium transition-colors ${
+                active ? 'text-white' : 'text-gray-400 group-hover:text-white'
+              }`}
+            >
+              {tab.label}
+            </span>
+          </button>
+        );
+      })}
     </nav>
   );
 }

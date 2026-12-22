@@ -101,7 +101,7 @@ function normalizeGameState(saved: unknown): GameState | null {
   });
 
   return {
-    view: s.view === 'home' || s.view === 'game' || s.view === 'themes' ? s.view : 'home',
+    view: s.view === 'home' || s.view === 'game' || s.view === 'themes' || s.view === 'extensions' ? s.view : 'home',
     turn: s.turn === 0 || s.turn === 1 ? s.turn : 0,
     players,
     themes,
@@ -247,7 +247,8 @@ export function useGameState() {
 
     setState(prev => {
       const themes = prev.themes.filter(t => !REMOVED_DEFAULT_THEME_IDS.has(t.id));
-      const ids = new Set(themes.map(t => t.id));      for (const draft of cleaned) {
+      const ids = new Set(themes.map(t => t.id));
+      for (const draft of cleaned) {
         const index = themes.findIndex(t => t.name === draft.name);
         if (index >= 0) {
           themes[index] = {

@@ -26,8 +26,10 @@ export interface PathCoord {
   c: number;
 }
 
+export type AppView = 'home' | 'game' | 'themes' | 'extensions';
+
 export interface GameState {
-  view: 'home' | 'game' | 'themes';
+  view: AppView;
   turn: number;
   players: Player[];
   themes: Theme[];
