@@ -11,7 +11,7 @@
 - **AI 智能导入**: 支持通过 AI 生成任务列表，并一键导入到主题中，快速丰富游戏内容。
 - **本地存储**: 游戏进度和自定义主题自动保存到浏览器本地存储（LocalStorage），随时继续游戏。
 - **扩展配置**: 主题库支持导入 / 导出 JSON 扩展包，也能直接读取 [QingLv](https://github.com/hoothin/QingLv) 的 `.dat` 配置（LGB1 + zlib），内置了「SM」主题。
-- **玩法扩展**: 首页和底部导航都有「玩法扩展」入口。已上线飞行棋、任务卡牌、真心话大冒险、扫雷、亲密骰子；姿势卡在后续计划中。
+- **玩法扩展**: 首页和底部导航都有「玩法扩展」入口。已上线飞行棋、任务卡牌、真心话大冒险、扫雷、亲密骰子、姿势卡。
 - **移动端适配**: 采用响应式设计，完美适配手机端操作体验。
 
 ## 🧩 扩展配置
@@ -51,12 +51,12 @@ JSON 扩展包格式：
   - **真心话大冒险**：5 套内置题库，轮流选真心话或大冒险。
   - **扫雷**：6×6 方格，真心话 / 大冒险 / 主题任务 / 空白 / 炸弹；炸弹由对方指定任务类型。
   - **亲密骰子**：上骰子动作词库 × 下骰子部位词库，轮流出结果。
-- 后续计划：姿势卡（图片素材待确认）。
+  - **姿势卡**：从 121 张姿势图片卡里轮流抽取。
 - 扩展中心里可以导入 JSON / QingLv `.dat` 题库扩展包；题库数据只保存在当前浏览器本地。
 
 玩法代码位于 `src/plugins/`：每个玩法有自己的组件，并在 `src/plugins/registry.ts` 中注册。新增内容题库不需要改代码，新增玩法需要添加插件并重新构建。
 
-真心话大冒险和扫雷模式里的真心话 / 大冒险题目整理自 [jiazhuguanhua/Sky-Journey-for-Two](https://github.com/jiazhuguanhua/Sky-Journey-for-Two)；亲密骰子的动作和部位词库参考自 [Youlookfunny/couple-flying-chess](https://github.com/Youlookfunny/couple-flying-chess)。
+真心话大冒险和扫雷模式里的真心话 / 大冒险题目整理自 [jiazhuguanhua/Sky-Journey-for-Two](https://github.com/jiazhuguanhua/Sky-Journey-for-Two)；亲密骰子的动作和部位词库、姿势卡的 121 张图片来自 [Youlookfunny/couple-flying-chess](https://github.com/Youlookfunny/couple-flying-chess)。
 
 ## 🛠️ 技术栈
 

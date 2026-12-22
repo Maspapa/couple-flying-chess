@@ -14,6 +14,9 @@ const MineView = lazy(() =>
 const DiceView = lazy(() =>
   import('./dice/DiceView').then(module => ({ default: module.DiceView }))
 );
+const PoseView = lazy(() =>
+  import('./pose/PoseView').then(module => ({ default: module.PoseView }))
+);
 
 export const GAME_PLUGINS: GamePlugin[] = [
   {
@@ -73,11 +76,12 @@ export const GAME_PLUGINS: GamePlugin[] = [
   {
     id: 'pose',
     name: '姿势卡',
-    description: '轮流抽取姿势图片卡',
+    description: '轮流从 121 张姿势图片卡里抽取，抽到后一起完成',
     icon: ImageIcon,
     accent: 'from-[#FFD60A] to-[#FF375F]',
-    tags: ['图卡', '后续加入'],
+    tags: ['图卡', '121 张'],
     requiresThemes: false,
-    status: 'planned'
+    status: 'ready',
+    component: PoseView
   }
 ];
