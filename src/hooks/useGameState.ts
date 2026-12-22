@@ -76,11 +76,15 @@ function normalizeThemes(input: unknown): Theme[] {
     }, []);
 }
 
-/** 新版本内置主题对老存档也可见：把存档里缺少的内置主题补回来。 */
+/** 已从内置主题里移除的旧主题，老存档加载时一并丢掉。 */
+const REMOVED_DEFAULT_THEME_IDS = new Set(['qinglv-master', 'qinglv-funny']);
+
+/** 新版本内置主题对老存档也可见：把存档里缺少的内置主题补回来，并去掉已下线的内置主题。 */
 function mergeMissingDefaults(themes: Theme[]): Theme[] {
-  const ids = new Set(themes.map(t => t.id));
+  const kept = themes.filter(t => !REMOVED_DEFAULT_THEME_IDS.has(t.id));
+  const ids = new Set(kept.map(t => t.id));
   const missing = DEFAULT_THEMES.filter(t => !ids.has(t.id));
-  return missing.length > 0 ? [...themes, ...missing] : themes;
+  return missing.length > 0 ? [...kept, ...missing] : kept;
 }
 
 function normalizeGameState(saved: unknown): GameState | null {
@@ -242,9 +246,8 @@ export function useGameState() {
     if (cleaned.length === 0) return 0;
 
     setState(prev => {
-      const themes = [...prev.themes];
-      const ids = new Set(themes.map(t => t.id));
-      for (const draft of cleaned) {
+      const themes = prev.themes.filter(t => !REMOVED_DEFAULT_THEME_IDS.has(t.id));
+      const ids = new Set(themes.map(t => t.id));      for (const draft of cleaned) {
         const index = themes.findIndex(t => t.name === draft.name);
         if (index >= 0) {
           themes[index] = {
