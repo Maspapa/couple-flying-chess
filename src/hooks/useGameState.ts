@@ -3,6 +3,7 @@ import { GameState, Player, TaskEventData, Theme } from '../types';
 import { loadFromStorage, saveToStorage } from '../utils/localStorage';
 import { generateSpiralPath, generateBoardMap, calculateNewPosition } from '../utils/gameLogic';
 import { DEFAULT_THEMES } from '../data/defaultThemes';
+import type { ThemeDraft } from '../utils/extensionPack';
 
 const STORAGE_KEY = 'couples-ludo-game-state';
 
@@ -75,11 +76,18 @@ function normalizeThemes(input: unknown): Theme[] {
     }, []);
 }
 
+/** 新版本内置主题对老存档也可见：把存档里缺少的内置主题补回来。 */
+function mergeMissingDefaults(themes: Theme[]): Theme[] {
+  const ids = new Set(themes.map(t => t.id));
+  const missing = DEFAULT_THEMES.filter(t => !ids.has(t.id));
+  return missing.length > 0 ? [...themes, ...missing] : themes;
+}
+
 function normalizeGameState(saved: unknown): GameState | null {
   if (!isRecord(saved)) return null;
   const s = saved;
 
-  const themes = normalizeThemes(s.themes);
+  const themes = mergeMissingDefaults(normalizeThemes(s.themes));
   const players = normalizePlayers(s.players).map(p => {
     if (p.themeId === null) return p;
     const theme = themes.find(t => t.id === p.themeId);
@@ -220,6 +228,41 @@ export function useGameState() {
         return { ...t, tasks: t.tasks.filter((_, i) => i !== index) };
       })
     }));
+  }, []);
+
+  const importThemes = useCallback((drafts: ThemeDraft[]) => {
+    const cleaned = drafts
+      .map(draft => ({
+        ...draft,
+        name: draft.name.trim(),
+        desc: draft.desc.trim(),
+        tasks: draft.tasks.map(t => t.trim()).filter(t => t.length > 0)
+      }))
+      .filter(draft => draft.name.length > 0 && draft.tasks.length > 0);
+    if (cleaned.length === 0) return 0;
+
+    setState(prev => {
+      const themes = [...prev.themes];
+      const ids = new Set(themes.map(t => t.id));
+      for (const draft of cleaned) {
+        const index = themes.findIndex(t => t.name === draft.name);
+        if (index >= 0) {
+          themes[index] = {
+            ...themes[index],
+            desc: draft.desc || themes[index].desc,
+            audience: draft.audience,
+            tasks: draft.tasks
+          };
+        } else {
+          const id = createThemeId(ids);
+          ids.add(id);
+          themes.push({ id, name: draft.name, desc: draft.desc, audience: draft.audience, tasks: draft.tasks });
+        }
+      }
+      return { ...prev, themes };
+    });
+
+    return cleaned.length;
   }, []);
 
   const importThemeTasks = useCallback((themeId: string, tasks: string[], mode: 'append' | 'replace' = 'append') => {
@@ -396,6 +439,7 @@ export function useGameState() {
     updateThemeMeta,
     addThemeTask,
     removeThemeTask,
+    importThemes,
     importThemeTasks,
     startGame,
     movePlayer,

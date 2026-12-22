@@ -22,6 +22,7 @@ function App() {
     updateThemeMeta,
     addThemeTask,
     removeThemeTask,
+    importThemes,
     importThemeTasks,
     startGame,
     movePlayer,
@@ -153,6 +154,7 @@ function App() {
               themes={state.themes}
               onCreateTheme={() => setIsCreateThemeModalOpen(true)}
               onEditTheme={themeId => setEditingThemeId(themeId)}
+              onImportThemes={importThemes}
             />
           </div>
         </main>
