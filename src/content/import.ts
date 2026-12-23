@@ -1,3 +1,4 @@
+import { normalizeBoardFields } from './boardSchema';
 import type { ContentPackDraft } from './types';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -55,6 +56,13 @@ export function parseContentJson(payload: string): ContentPackDraft[] {
       const words = textList(item.words);
       if (words.length === 0) throw new Error(`「${name}」的词库为空`);
       drafts.push({ kind, name, description, words });
+      continue;
+    }
+
+    if (kind === 'board') {
+      const board = normalizeBoardFields(item);
+      if (!board) throw new Error(`「${name}」的棋盘配置不正确`);
+      drafts.push({ kind: 'board', name, description, ...board });
       continue;
     }
 

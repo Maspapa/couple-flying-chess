@@ -17,6 +17,9 @@ const DiceView = lazy(() =>
 const PoseView = lazy(() =>
   import('./pose/PoseView').then(module => ({ default: module.PoseView }))
 );
+const AdvancedBoardView = lazy(() =>
+  import('./advanced-board/AdvancedBoardView').then(module => ({ default: module.AdvancedBoardView }))
+);
 
 export const GAME_PLUGINS: GamePlugin[] = [
   {
@@ -28,6 +31,17 @@ export const GAME_PLUGINS: GamePlugin[] = [
     tags: ['当前玩法', '骰子', '49 格'],
     requiresThemes: true,
     status: 'ready'
+  },
+  {
+    id: 'advanced-board',
+    name: '进阶飞行棋',
+    description: '可变棋盘、效果格、性别任务、场景卡与计时器，经典玩法之外的新规则',
+    icon: Dices,
+    accent: 'from-[#5E5CE6] to-[#BF5AF2]',
+    tags: ['规则增强', '可变棋盘', '场景卡'],
+    requiresThemes: false,
+    status: 'ready',
+    component: AdvancedBoardView
   },
   {
     id: 'task-cards',

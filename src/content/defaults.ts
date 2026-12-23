@@ -1,4 +1,5 @@
 import { DICE_ACTIONS, DICE_ACTION_NAME, DICE_BODY_LIBRARIES } from '../plugins/dice/diceData';
+import { BOARD_PRESETS } from '../data/boardPresets';
 import { POSE_IMAGES } from '../plugins/pose/poseImages';
 import { TRUTH_DARE_LIBRARIES } from '../plugins/truth-dare/libraries';
 import { EXTRA_TRUTH_DARE_PACKS } from './extraTruthDare';
@@ -53,7 +54,7 @@ export const DEFAULT_POSE_PACK: PosePack = {
   images: POSE_IMAGES.map(src => ({ src }))
 };
 
-export const DEFAULT_BOARD_PACKS: BoardPack[] = [];
+export const DEFAULT_BOARD_PACKS: BoardPack[] = BOARD_PRESETS;
 
 export const DEFAULT_CONTENT_PACKS: ContentPack[] = [
   ...DEFAULT_TRUTH_DARE_PACKS,

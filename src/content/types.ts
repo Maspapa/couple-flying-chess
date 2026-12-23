@@ -45,6 +45,7 @@ export interface BoardEffect {
 export interface BoardTask {
   text: string;
   audience?: TaskAudience;
+  effect?: BoardEffect;
 }
 
 export interface BoardCell {
