@@ -13,7 +13,7 @@
 - **扩展配置**: 主题库支持导入 / 导出 JSON 扩展包，也能直接读取 [QingLv](https://github.com/hoothin/QingLv) 的 `.dat` 配置（LGB1 + zlib），内置了「SM」主题。
 - **v2 内容扩展**: 骰子、真心话、姿势卡和进阶飞行棋支持在各自玩法里导入自定义词库 / 题库 / 图片包 / 棋盘；主题库已内置 23 套主题、约 1000 条任务。
 - **玩法扩展**: 首页和底部导航都有「玩法扩展」入口。已上线飞行棋、任务卡牌、真心话大冒险、扫雷、亲密骰子、姿势卡、进阶飞行棋和「随便聊聊」。
-- **随机话题**: 「随便聊聊」内置 1568 个话题，随机抽取、同一轮不重复、可随时换一个；成人向话题穿插其中并带 18+ 标记。
+- **随机话题**: 「随便聊聊」内置 1514 个话题，随机抽取、同一轮不重复、可随时换一个；成人向话题穿插其中并带 18+ 标记。
 - **移动端适配**: 采用响应式设计，完美适配手机端操作体验。
 
 ## 🧩 扩展配置
@@ -102,7 +102,7 @@ JSON 扩展包格式：
 
 进阶飞行棋的默认棋盘和规则参考自 [jsntcheng/xxx_party_game](https://github.com/jsntcheng/xxx_party_game)，9 张主题棋盘来自 [lili0926/player](https://github.com/lili0926/player)。
 
-「随便聊聊」的话题整理自 Aron 36、[Frankie Cards](https://github.com/SonghaiFan/frankie-cards)、[心动一下](https://github.com/libaoxun688/heartbeat-for-two)、[我们之间](https://github.com/rockyanyan/between-us)、[双人房](https://github.com/csdsq/love-room)、[涩涩大富翁](https://github.com/RennAkira/spicy-monopoly)、[Just Us](https://github.com/harsha-nimmagadda/couple-games) 和 [Couple Questions](https://github.com/lvheguo5-hub/couple-questions)。已做去重、英文汉化，并排除明显依赖国外文化背景的题目；成人向题目保留但带 18+ 标记。
+「随便聊聊」的话题整理自 Aron 36、[Frankie Cards](https://github.com/SonghaiFan/frankie-cards)、[心动一下](https://github.com/libaoxun688/heartbeat-for-two)、[我们之间](https://github.com/rockyanyan/between-us)、[双人房](https://github.com/csdsq/love-room)、[涩涩大富翁](https://github.com/RennAkira/spicy-monopoly)、[Just Us](https://github.com/harsha-nimmagadda/couple-games) 和 [Couple Questions](https://github.com/lvheguo5-hub/couple-questions)。已做去重、英文汉化，并排除明显依赖国外文化背景的题目；同时移除了异地/长期分开相关的题目。成人向题目保留但带 18+ 标记。
 
 ## 🛠️ 技术栈
 
