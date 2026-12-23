@@ -253,12 +253,16 @@ function applyEffect(
   };
 }
 
-export function rollDice(state: AdvGameState, pack: BoardPack): AdvGameState {
+export function rollDice(
+  state: AdvGameState,
+  pack: BoardPack,
+  forcedValue?: number
+): AdvGameState {
   if (state.pendingTask || state.winner !== null) return state;
   const player = state.players[state.turn];
   if (!player) return state;
 
-  const value = 1 + Math.floor(Math.random() * 6);
+  const value = forcedValue ?? 1 + Math.floor(Math.random() * 6);
   const lastIndex = state.board.length - 1;
   const from = player.position;
   const to = Math.min(from + value, lastIndex);

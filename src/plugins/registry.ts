@@ -17,8 +17,8 @@ const DiceView = lazy(() =>
 const PoseView = lazy(() =>
   import('./pose/PoseView').then(module => ({ default: module.PoseView }))
 );
-const AdvancedBoardView = lazy(() =>
-  import('./advanced-board/AdvancedBoardView').then(module => ({ default: module.AdvancedBoardView }))
+const FlyingChessView = lazy(() =>
+  import('./flying-chess/FlyingChessView').then(module => ({ default: module.FlyingChessView }))
 );
 const SmallTalkView = lazy(() =>
   import('./small-talk/SmallTalkView').then(module => ({ default: module.SmallTalkView }))
@@ -27,24 +27,14 @@ const SmallTalkView = lazy(() =>
 export const GAME_PLUGINS: GamePlugin[] = [
   {
     id: 'flying-chess',
-    name: '情侣飞行棋',
-    description: '掷骰子走格，落到幸运格或陷阱格触发任务',
+    name: '飞行棋',
+    description: '经典主题棋与进阶大棋盘二合一，掷骰后逐格前进，落点后揭晓任务',
     icon: Dice5,
-    accent: 'from-[#0A84FF] to-[#5E5CE6]',
-    tags: ['当前玩法', '骰子', '49 格'],
-    requiresThemes: true,
-    status: 'ready'
-  },
-  {
-    id: 'advanced-board',
-    name: '进阶飞行棋',
-    description: '可变棋盘、效果格、性别任务、场景卡与计时器，经典玩法之外的新规则',
-    icon: Dices,
-    accent: 'from-[#5E5CE6] to-[#BF5AF2]',
-    tags: ['规则增强', '可变棋盘', '场景卡'],
+    accent: 'from-[#0A84FF] to-[#BF5AF2]',
+    tags: ['经典 / 进阶', '逐格动画', '大棋盘'],
     requiresThemes: false,
     status: 'ready',
-    component: AdvancedBoardView
+    component: FlyingChessView
   },
   {
     id: 'task-cards',

@@ -7,6 +7,7 @@ import { GameView } from './components/views/GameView';
 import { ThemesView } from './components/views/ThemesView';
 import { ExtensionsView } from './components/views/ExtensionsView';
 import { GAME_PLUGINS } from './plugins/registry';
+import type { FlyingChessLaunch } from './plugins/types';
 import { ThemeSelectorModal } from './components/modals/ThemeSelectorModal';
 import { TaskCardModal } from './components/modals/TaskCardModal';
 import { WinModal } from './components/modals/WinModal';
@@ -26,7 +27,6 @@ function App() {
     removeThemeTask,
     importThemes,
     importThemeTasks,
-    startGame,
     movePlayer,
     endTurn,
     setIsRolling,
@@ -43,6 +43,7 @@ function App() {
   const [editingThemeId, setEditingThemeId] = useState<string | null>(null);
   const [aiImportThemeId, setAiImportThemeId] = useState<string | null>(null);
   const [activePluginId, setActivePluginId] = useState<string | null>(null);
+  const [activePluginLaunch, setActivePluginLaunch] = useState<FlyingChessLaunch | null>(null);
 
   const activePlugin = GAME_PLUGINS.find(plugin => plugin.id === activePluginId) ?? null;
   const ActivePluginView = activePlugin?.component ?? null;
@@ -64,10 +65,22 @@ function App() {
   );
 
   const handleStartGame = () => {
-    const success = startGame();
-    if (!success) {
+    const themesReady = state.players.every(player => {
+      if (!player.themeId) return false;
+      const theme = state.themes.find(item => item.id === player.themeId);
+      if (!theme) return false;
+      if (theme.audience !== 'common' && theme.audience !== player.role) return false;
+      return theme.tasks.length > 0;
+    });
+
+    if (!themesReady) {
       alert('请先为双方选择任务包');
+      return;
     }
+
+    setActivePluginLaunch({ variant: 'classic', autoStart: true, returnTo: 'home' });
+    setActivePluginId('flying-chess');
+    switchView('extensions');
   };
 
   const handleTaskTrigger = (data: TaskEventData) => {
@@ -92,20 +105,23 @@ function App() {
 
   const handleNavigate = (view: 'home' | 'extensions' | 'themes') => {
     setActivePluginId(null);
+    setActivePluginLaunch(null);
     switchView(view);
   };
 
   const handleOpenPlugin = (pluginId: string) => {
     const plugin = GAME_PLUGINS.find(item => item.id === pluginId);
-    if (!plugin || plugin.status !== 'ready') return;
-    if (plugin.id === 'flying-chess') {
-      setActivePluginId(null);
-      switchView('home');
-      return;
-    }
-    if (!plugin.component) return;
+    if (!plugin || plugin.status !== 'ready' || !plugin.component) return;
+    setActivePluginLaunch(null);
     setActivePluginId(plugin.id);
     switchView('extensions');
+  };
+
+  const handleClosePlugin = () => {
+    const returnHome = activePluginLaunch?.returnTo === 'home';
+    setActivePluginId(null);
+    setActivePluginLaunch(null);
+    if (returnHome) switchView('home');
   };
 
   const handleBackFromGame = () => {
@@ -196,7 +212,8 @@ function App() {
                   players={state.players}
                   themes={state.themes}
                   onSelectTheme={handleSelectTheme}
-                  onBack={() => setActivePluginId(null)}
+                  onBack={handleClosePlugin}
+                  launch={activePluginLaunch ?? undefined}
                 />
               </Suspense>
             ) : (

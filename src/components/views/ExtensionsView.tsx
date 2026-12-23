@@ -117,7 +117,7 @@ export function ExtensionsView({
             支持 JSON 扩展包和 QingLv .dat 配置；导入后在「游戏」里选择主题使用。
           </p>
           <p className="text-[11px] text-gray-600 mt-1">
-            骰子、真心话、姿势卡和进阶棋盘的自定义内容在各自玩法设置页导入。
+            骰子、真心话、姿势卡和飞行棋棋盘的自定义内容在各自玩法设置页导入。
           </p>
           <div className="flex gap-2 mt-3">
             <button

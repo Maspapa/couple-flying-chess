@@ -216,3 +216,40 @@ body {
 .flip-card-inner.flipped {
   transform: rotateY(180deg);
 }
+
+.flying-sheet-panel {
+  animation: flying-sheet-up 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes flying-sheet-up {
+  from {
+    transform: translate(-50%, 28px);
+    opacity: 0.6;
+  }
+  to {
+    transform: translate(-50%, 0);
+    opacity: 1;
+  }
+}
+
+.flying-win-panel {
+  animation: flying-win-in 0.36s cubic-bezier(0.2, 0.85, 0.25, 1.15);
+}
+
+@keyframes flying-win-in {
+  from {
+    transform: scale(0.86);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flying-sheet-panel,
+  .flying-win-panel {
+    animation: none;
+  }
+}
