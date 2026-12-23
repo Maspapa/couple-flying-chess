@@ -101,7 +101,8 @@ function normalizeGameState(saved: unknown): GameState | null {
   });
 
   return {
-    view: s.view === 'home' || s.view === 'game' || s.view === 'themes' || s.view === 'extensions' ? s.view : 'home',
+    // 旧版经典棋局入口已并入新的「飞行棋」玩法，历史进行中的棋局回到首页重新开始。
+    view: s.view === 'home' || s.view === 'themes' || s.view === 'extensions' ? s.view : 'home',
     turn: s.turn === 0 || s.turn === 1 ? s.turn : 0,
     players,
     themes,
