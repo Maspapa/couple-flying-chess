@@ -1,5 +1,5 @@
 import { lazy } from 'react';
-import { Bomb, Dice5, Dices, ImageIcon, Layers3, Sparkles } from 'lucide-react';
+import { Bomb, Dice5, Dices, ImageIcon, Layers3, MessageCircle, Sparkles } from 'lucide-react';
 import type { GamePlugin } from './types';
 
 const TaskCardsView = lazy(() =>
@@ -19,6 +19,9 @@ const PoseView = lazy(() =>
 );
 const AdvancedBoardView = lazy(() =>
   import('./advanced-board/AdvancedBoardView').then(module => ({ default: module.AdvancedBoardView }))
+);
+const SmallTalkView = lazy(() =>
+  import('./small-talk/SmallTalkView').then(module => ({ default: module.SmallTalkView }))
 );
 
 export const GAME_PLUGINS: GamePlugin[] = [
@@ -64,6 +67,17 @@ export const GAME_PLUGINS: GamePlugin[] = [
     requiresThemes: false,
     status: 'ready',
     component: TruthDareView
+  },
+  {
+    id: 'small-talk',
+    name: '随便聊聊',
+    description: '随机抽一个话题，和 TA 从日常聊到心里话',
+    icon: MessageCircle,
+    accent: 'from-[#64D2FF] to-[#30D158]',
+    tags: ['随机话题', '谈心', '含成人话题'],
+    requiresThemes: false,
+    status: 'ready',
+    component: SmallTalkView
   },
   {
     id: 'mine',

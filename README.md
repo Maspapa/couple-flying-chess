@@ -12,7 +12,8 @@
 - **本地存储**: 游戏进度和自定义主题自动保存到浏览器本地存储（LocalStorage），随时继续游戏。
 - **扩展配置**: 主题库支持导入 / 导出 JSON 扩展包，也能直接读取 [QingLv](https://github.com/hoothin/QingLv) 的 `.dat` 配置（LGB1 + zlib），内置了「SM」主题。
 - **v2 内容扩展**: 骰子、真心话、姿势卡和进阶飞行棋支持在各自玩法里导入自定义词库 / 题库 / 图片包 / 棋盘；主题库已内置 23 套主题、约 1000 条任务。
-- **玩法扩展**: 首页和底部导航都有「玩法扩展」入口。已上线飞行棋、任务卡牌、真心话大冒险、扫雷、亲密骰子、姿势卡。
+- **玩法扩展**: 首页和底部导航都有「玩法扩展」入口。已上线飞行棋、任务卡牌、真心话大冒险、扫雷、亲密骰子、姿势卡、进阶飞行棋和「随便聊聊」。
+- **随机话题**: 「随便聊聊」内置 1568 个话题，随机抽取、同一轮不重复、可随时换一个；成人向话题穿插其中并带 18+ 标记。
 - **移动端适配**: 采用响应式设计，完美适配手机端操作体验。
 
 ## 🧩 扩展配置
@@ -89,6 +90,7 @@ JSON 扩展包格式：
   - **进阶飞行棋**：可变棋盘（20–56 格），支持固定接受方、按性别抽任务、效果格（前进/后退/回起点/停一轮/再掷一次/交换）、场景卡和计时器。内置 10 张棋盘（默认进阶棋盘 + lili0926 的 9 张主题棋盘）。
   - **任务卡牌**：双方各选一个主题，轮流抽任务卡，不用骰子。
   - **真心话大冒险**：6 套内置题库，轮流选真心话或大冒险。
+  - **随便聊聊**：随机抽一个聊天话题，直接显示在卡片上，点「换一个」继续；同一轮不重复，成人向话题会显示 18+ 标记。
   - **扫雷**：6×6 方格，真心话 / 大冒险 / 主题任务 / 空白 / 炸弹；炸弹由对方指定任务类型。
   - **亲密骰子**：上骰子动作词库 × 下骰子部位词库，轮流出结果。
   - **姿势卡**：从 121 张姿势图片卡里轮流抽取。
@@ -99,6 +101,8 @@ JSON 扩展包格式：
 真心话大冒险和扫雷模式里的真心话 / 大冒险题目整理自 [jiazhuguanhua/Sky-Journey-for-Two](https://github.com/jiazhuguanhua/Sky-Journey-for-Two)；亲密骰子的动作和部位词库、姿势卡的 121 张图片、扫雷专用题库和 12 套旧版主题来自 [Youlookfunny/couple-flying-chess](https://github.com/Youlookfunny/couple-flying-chess)；另外 5 套主题来自 [woniu9524/love-ludo](https://github.com/woniu9524/love-ludo)。
 
 进阶飞行棋的默认棋盘和规则参考自 [jsntcheng/xxx_party_game](https://github.com/jsntcheng/xxx_party_game)，9 张主题棋盘来自 [lili0926/player](https://github.com/lili0926/player)。
+
+「随便聊聊」的话题整理自 Aron 36、[Frankie Cards](https://github.com/SonghaiFan/frankie-cards)、[心动一下](https://github.com/libaoxun688/heartbeat-for-two)、[我们之间](https://github.com/rockyanyan/between-us)、[双人房](https://github.com/csdsq/love-room)、[涩涩大富翁](https://github.com/RennAkira/spicy-monopoly)、[Just Us](https://github.com/harsha-nimmagadda/couple-games) 和 [Couple Questions](https://github.com/lvheguo5-hub/couple-questions)。已做去重、英文汉化，并排除明显依赖国外文化背景的题目；成人向题目保留但带 18+ 标记。
 
 ## 🛠️ 技术栈
 
