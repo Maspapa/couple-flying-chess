@@ -36,6 +36,10 @@ type Notice = { kind: 'ok' | 'error'; text: string };
 type SeatPlayer = { name: string; color: string; role: 'male' | 'female' };
 
 const sleep = (ms: number) => new Promise<void>(resolve => window.setTimeout(resolve, ms));
+const DICE_SPIN_MS = 1000;
+const DICE_SETTLE_MS = 1000;
+const MOVE_STEP_MS = 300;
+const EFFECT_STEP_MS = 260;
 
 function themesReady(players: Player[], themes: Theme[]): boolean {
   return players.slice(0, 2).length === 2 && players.slice(0, 2).every(player => {
@@ -276,7 +280,7 @@ export function FlyingChessView({ players, themes, onSelectTheme, onBack, launch
         previous.map((value, index) => (index === seat ? position : value))
       );
       setLandingIndex(position);
-      await sleep(180);
+      await sleep(MOVE_STEP_MS);
     }
   }
 
@@ -318,7 +322,7 @@ export function FlyingChessView({ players, themes, onSelectTheme, onBack, launch
         current[seat] = before[seat] + Math.sign(deltas[seat]) * moved;
       }
       setDisplayPositions([...current]);
-      if (step < maxDelta) await sleep(160);
+      if (step < maxDelta) await sleep(EFFECT_STEP_MS);
     }
     setDisplayPositions(after);
   }
@@ -404,10 +408,10 @@ export function FlyingChessView({ players, themes, onSelectTheme, onBack, launch
     setPhase('rolling');
     setLandingIndex(null);
 
-    await sleep(700);
+    await sleep(DICE_SPIN_MS);
     if (runTokenRef.current !== runId) return;
     setDiceRolling(false);
-    await sleep(800);
+    await sleep(DICE_SETTLE_MS);
     if (runTokenRef.current !== runId) return;
 
     if (rollGame.mode === 'classic') {
@@ -940,6 +944,7 @@ export function FlyingChessView({ players, themes, onSelectTheme, onBack, launch
           task={classicPending.task}
           executorName={taskExecutor.name}
           accentClassName={classicPending.color}
+          iconName={classicPending.icon}
           rejectLabel={classicPending.type === 'collision' ? '拒绝（回到起点）' : '拒绝（倒退 1~3 格）'}
           onReject={() => {
             void handleClassicTask('reject');

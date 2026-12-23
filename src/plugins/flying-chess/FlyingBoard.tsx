@@ -241,7 +241,7 @@ export function FlyingBoard({
                   top: centerY,
                   transform: `translate(-50%, -50%) ${offset}`,
                   transition:
-                    'left 160ms ease-out, top 160ms ease-out, transform 160ms ease-out'
+                    'left 260ms ease-out, top 260ms ease-out, transform 260ms ease-out'
                 }}
                 data-testid={`flying-token-${token.seat}`}
                 data-position={token.position}
