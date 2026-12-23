@@ -1,29 +1,80 @@
-import { useRef, useState } from 'react';
-import { ArrowLeft, ImageIcon, Shuffle } from 'lucide-react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { ArrowLeft, ImageIcon, Shuffle, Upload } from 'lucide-react';
+import { useContent } from '../../content/context';
+import { deletePoseImages, getPoseImage, savePoseImages } from '../../content/mediaStore';
+import type { ContentPackDraft, PosePack } from '../../content/types';
 import type { PluginProps } from '../types';
-import { POSE_IMAGES } from './poseImages';
 
 export function PoseView({ players, onBack }: PluginProps) {
+  const { packs, importPacks, removePack } = useContent();
+  const posePacks = packs.filter((pack): pack is PosePack => pack.kind === 'pose');
   const [phase, setPhase] = useState<'setup' | 'playing'>('setup');
+  const [selectedPackId, setSelectedPackId] = useState<string | null>(null);
   const [turn, setTurn] = useState(0);
   const [round, setRound] = useState(1);
   const [currentIndex, setCurrentIndex] = useState<number | null>(null);
+  const [imageUrls, setImageUrls] = useState<string[]>([]);
+  const [imagesLoading, setImagesLoading] = useState(false);
+  const [notice, setNotice] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
   const lastIndexRef = useRef<number | null>(null);
 
+  const selectedPack = posePacks.find(pack => pack.id === selectedPackId) ?? posePacks[0] ?? null;
   const currentPlayer = players[turn] ?? players[0];
-  const imageSrc = currentIndex === null ? null : POSE_IMAGES[currentIndex];
+  const imageSrc = currentIndex === null ? null : imageUrls[currentIndex] ?? null;
+
+  useEffect(() => {
+    let cancelled = false;
+    const objectUrls: string[] = [];
+    setImagesLoading(true);
+    setImageUrls([]);
+    setCurrentIndex(null);
+
+    async function resolveImages() {
+      const urls: string[] = [];
+      if (selectedPack) {
+        for (const image of selectedPack.images) {
+          if (image.src) {
+            urls.push(image.src);
+          } else if (image.mediaId) {
+            try {
+              const blob = await getPoseImage(image.mediaId);
+              if (blob) {
+                const url = URL.createObjectURL(blob);
+                objectUrls.push(url);
+                urls.push(url);
+              }
+            } catch {
+              // Skip media that can no longer be read; the rest of the pack still works.
+            }
+          }
+        }
+      }
+      if (!cancelled) {
+        setImageUrls(urls);
+        setImagesLoading(false);
+      }
+    }
+
+    resolveImages();
+    return () => {
+      cancelled = true;
+      objectUrls.forEach(url => URL.revokeObjectURL(url));
+    };
+  }, [selectedPack]);
 
   function pickIndex(): number | null {
-    if (POSE_IMAGES.length === 0) return null;
-    let index = Math.floor(Math.random() * POSE_IMAGES.length);
-    if (POSE_IMAGES.length > 1 && index === lastIndexRef.current) {
-      index = (index + 1 + Math.floor(Math.random() * (POSE_IMAGES.length - 1))) % POSE_IMAGES.length;
+    if (imageUrls.length === 0) return null;
+    let index = Math.floor(Math.random() * imageUrls.length);
+    if (imageUrls.length > 1 && index === lastIndexRef.current) {
+      index = (index + 1 + Math.floor(Math.random() * (imageUrls.length - 1))) % imageUrls.length;
     }
     lastIndexRef.current = index;
     return index;
   }
 
   function start() {
+    if (imagesLoading || imageUrls.length === 0) return;
     setTurn(0);
     setRound(1);
     setCurrentIndex(null);
@@ -47,6 +98,44 @@ export function PoseView({ players, onBack }: PluginProps) {
     }
   }
 
+  async function handleUpload(event: ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(event.target.files ?? []);
+    event.target.value = '';
+    if (files.length === 0) return;
+    setNotice(null);
+
+    const name = window.prompt('给这个图片包起个名字', '我的姿势包')?.trim();
+    if (!name) return;
+
+    try {
+      const saved = await savePoseImages(files);
+      if (saved.length === 0) return;
+      const draft: ContentPackDraft = {
+        kind: 'pose',
+        name,
+        description: `自定义图片包 · ${saved.length} 张`,
+        images: saved.map(item => ({ mediaId: item.mediaId, caption: item.name }))
+      };
+      const result = importPacks([draft]);
+      const imported = result.items.find(item => item.kind === 'pose');
+      if (imported) setSelectedPackId(imported.id);
+      setNotice({ kind: 'ok', text: `已导入 ${saved.length} 张图片` });
+    } catch (error) {
+      setNotice({ kind: 'error', text: error instanceof Error ? error.message : '导入失败' });
+    }
+  }
+
+  async function handleDelete(pack: PosePack) {
+    if (!confirm('删除这个自定义图片包？')) return;
+    const mediaIds = pack.images
+      .map(image => image.mediaId)
+      .filter((id): id is string => !!id);
+    if (!removePack(pack.id)) return;
+    if (selectedPackId === pack.id) setSelectedPackId(null);
+    await deletePoseImages(mediaIds).catch(() => undefined);
+    setNotice({ kind: 'ok', text: '已删除自定义图片包' });
+  }
+
   return (
     <div className="flex-1 min-h-0 flex flex-col overflow-y-auto no-scrollbar pb-24">
       <button
@@ -60,22 +149,72 @@ export function PoseView({ players, onBack }: PluginProps) {
 
       {phase === 'setup' && (
         <>
-          <p className="text-sm text-gray-400 mb-4">
-            轮流抽取姿势卡，抽到后双方按卡面完成。图库共 {POSE_IMAGES.length} 张。
+          <p className="text-sm text-gray-400 mb-3">
+            选择一个图片包。双方轮流抽卡，抽到后按卡面完成。
           </p>
+          <div className="flex items-center gap-2 mb-4">
+            <button
+              type="button"
+              onClick={() => fileInput.current?.click()}
+              className="h-9 px-4 rounded-full bg-white/10 text-gray-200 text-xs font-semibold ios-btn flex items-center gap-1.5"
+            >
+              <Upload size={14} />
+              导入图片包
+            </button>
+            <span className="text-[11px] text-gray-600">图片只保存在当前浏览器本地</span>
+            <input
+              ref={fileInput}
+              type="file"
+              accept="image/*"
+              multiple
+              className="hidden"
+              data-testid="pose-import"
+              onChange={handleUpload}
+            />
+          </div>
+          {notice && (
+            <p className={`text-xs mb-3 ${notice.kind === 'error' ? 'text-red-400' : 'text-green-400'}`}>
+              {notice.text}
+            </p>
+          )}
+          {imagesLoading && <p className="text-xs text-gray-500 mb-2">图片加载中…</p>}
 
-          <div className="ios-card p-5 border border-white/5 min-h-[240px] flex flex-col items-center justify-center text-center">
-            <div className="w-20 h-20 rounded-[24px] bg-white/5 flex items-center justify-center mb-5">
-              <ImageIcon className="text-[#FFD60A]" size={38} />
-            </div>
-            <div className="text-2xl font-bold text-white">姿势卡</div>
-            <div className="text-sm text-gray-500 mt-2">抽到哪张就按哪张来</div>
+          <div className="space-y-3">
+            {posePacks.map(item => {
+              const selected = item.id === selectedPack?.id;
+              return (
+                <div key={item.id} className="flex items-start gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedPackId(item.id)}
+                    className={`ios-card flex-1 p-4 border ios-btn text-left ${
+                      selected ? 'border-white/30 bg-white/10' : 'border-white/5'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="text-white font-semibold">{item.name}</div>
+                      <span className="text-[10px] text-gray-500">{item.images.length} 张</span>
+                    </div>
+                    <div className="text-xs text-gray-500 mt-1">{item.description}</div>
+                  </button>
+                  {!item.builtIn && (
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(item)}
+                      className="shrink-0 h-8 px-3 rounded-full bg-white/10 text-[11px] text-gray-300 ios-btn"
+                    >
+                      删除
+                    </button>
+                  )}
+                </div>
+              );
+            })}
           </div>
 
           <div className="flex-1" />
           <button
             type="button"
-            disabled={POSE_IMAGES.length === 0}
+            disabled={imagesLoading || imageUrls.length === 0}
             onClick={start}
             className="w-full h-14 bg-white rounded-full text-black font-semibold text-lg shadow-lg ios-btn mt-6 disabled:opacity-40"
           >
@@ -87,8 +226,8 @@ export function PoseView({ players, onBack }: PluginProps) {
       {phase === 'playing' && currentPlayer && (
         <>
           <div className="flex items-center justify-between mb-3">
-            <span className="text-xs text-gray-500">第 {round} 轮</span>
-            <span className="text-xs text-gray-500">共 {POSE_IMAGES.length} 张</span>
+            <span className="text-xs text-gray-500">第 {round} 轮 · {selectedPack?.name ?? '姿势卡'}</span>
+            <span className="text-xs text-gray-500">共 {imageUrls.length} 张</span>
           </div>
 
           <div className="flex items-center gap-3 mb-4">

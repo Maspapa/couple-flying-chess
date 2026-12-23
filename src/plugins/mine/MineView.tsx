@@ -11,7 +11,8 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import type { Player } from '../../types';
 import type { PluginProps } from '../types';
-import { TRUTH_DARE_LIBRARIES } from '../truth-dare/libraries';
+import { useContent } from '../../content/context';
+import type { TruthDarePack } from '../../content/types';
 
 type MineTileType = 'bomb' | 'truth' | 'dare' | 'blank' | 'theme';
 type TaskKind = 'truth' | 'dare' | 'theme';
@@ -84,8 +85,10 @@ function pickRandom<T>(items: T[]): T {
 }
 
 export function MineView({ players, themes, onSelectTheme, onBack }: PluginProps) {
+  const { packs } = useContent();
+  const truthDarePacks = packs.filter((pack): pack is TruthDarePack => pack.kind === 'truth-dare');
   const [phase, setPhase] = useState<'setup' | 'playing'>('setup');
-  const [selectedLibraryId, setSelectedLibraryId] = useState(TRUTH_DARE_LIBRARIES[0].id);
+  const [selectedLibraryId, setSelectedLibraryId] = useState<string | null>(null);
   const [tiles, setTiles] = useState<MineTile[]>([]);
   const [turn, setTurn] = useState(0);
   const [round, setRound] = useState(1);
@@ -93,9 +96,9 @@ export function MineView({ players, themes, onSelectTheme, onBack }: PluginProps
   const [bombChoice, setBombChoice] = useState<{ chooserIndex: number } | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
-  const library = TRUTH_DARE_LIBRARIES.find(item => item.id === selectedLibraryId) ?? TRUTH_DARE_LIBRARIES[0];
+  const library = truthDarePacks.find(item => item.id === selectedLibraryId) ?? truthDarePacks[0] ?? null;
   const themeFor = (player: Player) => themes.find(theme => theme.id === player.themeId);
-  const ready = players.every(player => (themeFor(player)?.tasks.length ?? 0) > 0);
+  const ready = players.every(player => (themeFor(player)?.tasks.length ?? 0) > 0) && !!library;
   const currentPlayer = players[turn] ?? players[0];
   const remaining = tiles.filter(tile => !tile.revealed).length;
 
@@ -121,17 +124,17 @@ export function MineView({ players, themes, onSelectTheme, onBack }: PluginProps
       };
     }
 
-    const list = kind === 'truth' ? library.truth : library.dare;
+    const list = library ? (kind === 'truth' ? library.truth : library.dare) : [];
     if (list.length === 0) {
       return {
         title: kind === 'truth' ? '真心话' : '大冒险',
-        hint: library.name,
+        hint: library?.name ?? '题库',
         text: '题库没有可用题目'
       };
     }
     return {
       title: kind === 'truth' ? '真心话' : '大冒险',
-      hint: `${library.name}${prefix ? ` · ${prefix}` : ''}`,
+      hint: `${library?.name ?? '题库'}${prefix ? ` · ${prefix}` : ''}`,
       text: pickRandom(list)
     };
   }
@@ -227,14 +230,15 @@ export function MineView({ players, themes, onSelectTheme, onBack }: PluginProps
           </p>
 
           <h3 className="text-sm font-semibold text-white mb-2">真心话 / 大冒险题库</h3>
+          <p className="text-[11px] text-gray-600 mb-2">与「真心话大冒险」共用题库，可在那边导入自定义题库。</p>
           <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-4">
-            {TRUTH_DARE_LIBRARIES.map(item => (
+            {truthDarePacks.map(item => (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => setSelectedLibraryId(item.id)}
                 className={`shrink-0 rounded-full px-3 py-2 text-xs font-semibold ios-btn ${
-                  item.id === library.id ? 'bg-white text-black' : 'bg-white/10 text-gray-300'
+                  item.id === library?.id ? 'bg-white text-black' : 'bg-white/10 text-gray-300'
                 }`}
               >
                 {item.name}
@@ -301,7 +305,7 @@ export function MineView({ players, themes, onSelectTheme, onBack }: PluginProps
             </div>
             <div>
               <div className="text-white font-semibold">{currentPlayer.name} 的回合</div>
-              <div className="text-xs text-gray-500 mt-0.5">{library.name}</div>
+              <div className="text-xs text-gray-500 mt-0.5">{library?.name ?? '未选择题库'}</div>
             </div>
           </div>
 

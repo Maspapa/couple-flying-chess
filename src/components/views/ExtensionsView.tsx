@@ -116,6 +116,9 @@ export function ExtensionsView({
           <p className="text-[11px] text-gray-500 mt-3 leading-relaxed">
             支持 JSON 扩展包和 QingLv .dat 配置；导入后在「游戏」里选择主题使用。
           </p>
+          <p className="text-[11px] text-gray-600 mt-1">
+            骰子、真心话和姿势卡的自定义题库在各自玩法设置页导入。
+          </p>
           <div className="flex gap-2 mt-3">
             <button
               type="button"

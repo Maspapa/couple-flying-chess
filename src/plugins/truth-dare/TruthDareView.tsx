@@ -1,7 +1,9 @@
-import { useState } from 'react';
-import { ArrowLeft, RotateCcw, Sparkles } from 'lucide-react';
+import { useRef, useState, type ChangeEvent } from 'react';
+import { ArrowLeft, RotateCcw, Sparkles, Upload } from 'lucide-react';
+import type { TruthDarePack } from '../../content/types';
+import { useContent } from '../../content/context';
+import { parseContentFile } from '../../content/import';
 import type { PluginProps } from '../types';
-import { TRUTH_DARE_LIBRARIES } from './libraries';
 
 type DrawType = 'truth' | 'dare';
 
@@ -15,17 +17,22 @@ function shuffle<T>(items: T[]): T[] {
 }
 
 export function TruthDareView({ players, onBack }: PluginProps) {
+  const { packs, importPacks, removePack } = useContent();
+  const truthDarePacks = packs.filter((pack): pack is TruthDarePack => pack.kind === 'truth-dare');
   const [phase, setPhase] = useState<'setup' | 'playing'>('setup');
-  const [libraryId, setLibraryId] = useState(TRUTH_DARE_LIBRARIES[0].id);
+  const [libraryId, setLibraryId] = useState<string | null>(null);
   const [turn, setTurn] = useState(0);
   const [round, setRound] = useState(1);
   const [current, setCurrent] = useState<{ type: DrawType; text: string } | null>(null);
   const [decks, setDecks] = useState<{ truth: string[]; dare: string[] }>({ truth: [], dare: [] });
+  const [notice, setNotice] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
 
-  const library = TRUTH_DARE_LIBRARIES.find(item => item.id === libraryId) ?? TRUTH_DARE_LIBRARIES[0];
+  const library = truthDarePacks.find(item => item.id === libraryId) ?? truthDarePacks[0] ?? null;
   const currentPlayer = players[turn] ?? players[0];
 
   function start() {
+    if (!library) return;
     setDecks({ truth: shuffle(library.truth), dare: shuffle(library.dare) });
     setTurn(0);
     setRound(1);
@@ -34,7 +41,7 @@ export function TruthDareView({ players, onBack }: PluginProps) {
   }
 
   function choose(type: DrawType) {
-    if (current) return;
+    if (current || !library) return;
     let deck = [...decks[type]];
     if (deck.length === 0) deck = shuffle(library[type]);
     const [text, ...rest] = deck;
@@ -62,6 +69,35 @@ export function TruthDareView({ players, onBack }: PluginProps) {
     setRound(1);
   }
 
+  async function handleImport(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setNotice(null);
+    try {
+      const drafts = await parseContentFile(file);
+      const result = importPacks(drafts);
+      const imported = result.items.find(item => item.kind === 'truth-dare');
+      if (imported) {
+        setLibraryId(imported.id);
+        const action = imported.updated ? '更新' : '导入';
+        setNotice({ kind: 'ok', text: `已${action}真心话题库：${imported.name}` });
+      } else {
+        setNotice({ kind: 'ok', text: '内容包已导入，但里面没有真心话题库' });
+      }
+    } catch (error) {
+      setNotice({ kind: 'error', text: error instanceof Error ? error.message : '导入失败' });
+    }
+  }
+
+  function handleDelete(id: string) {
+    if (!confirm('删除这个自定义题库？')) return;
+    if (removePack(id)) {
+      if (libraryId === id) setLibraryId(null);
+      setNotice({ kind: 'ok', text: '已删除自定义题库' });
+    }
+  }
+
   return (
     <div className="flex-1 min-h-0 flex flex-col overflow-y-auto no-scrollbar pb-24">
       <button
@@ -75,44 +111,84 @@ export function TruthDareView({ players, onBack }: PluginProps) {
 
       {phase === 'setup' && (
         <>
-          <p className="text-sm text-gray-400 mb-4">
-            选一套题库。轮到谁，谁在真心话和大冒险之间选一个，抽过的题一局内不重复。
-          </p>
+          <div className="flex items-center justify-between mb-3">
+            <p className="text-sm text-gray-400">
+              选一套题库。轮到谁，谁在真心话和大冒险之间选一个，抽过的题一局内不重复。
+            </p>
+          </div>
+          <div className="flex items-center gap-2 mb-4">
+            <button
+              type="button"
+              onClick={() => fileInput.current?.click()}
+              className="h-9 px-4 rounded-full bg-white/10 text-gray-200 text-xs font-semibold ios-btn flex items-center gap-1.5"
+            >
+              <Upload size={14} />
+              导入题库
+            </button>
+            <span className="text-[11px] text-gray-600">支持 v2 内容包 JSON</span>
+            <input
+              ref={fileInput}
+              type="file"
+              accept=".json"
+              className="hidden"
+              data-testid="truth-dare-import"
+              onChange={handleImport}
+            />
+          </div>
+          {notice && (
+            <p className={`text-xs mb-3 ${notice.kind === 'error' ? 'text-red-400' : 'text-green-400'}`}>
+              {notice.text}
+            </p>
+          )}
+          {truthDarePacks.length === 0 && (
+            <p className="text-sm text-gray-400">还没有真心话题库，请导入一个。</p>
+          )}
           <div className="space-y-3">
-            {TRUTH_DARE_LIBRARIES.map(item => {
-              const selected = item.id === library.id;
+            {truthDarePacks.map(item => {
+              const selected = item.id === library?.id;
               return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setLibraryId(item.id)}
-                  className={`ios-card w-full p-4 border ios-btn text-left ${
-                    selected ? 'border-white/30 bg-white/10' : 'border-white/5'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="text-white font-semibold">{item.name}</div>
-                    <span className="text-[10px] text-gray-500">
-                      真心话 {item.truth.length} · 大冒险 {item.dare.length}
-                    </span>
-                  </div>
-                  <div className="text-xs text-gray-500 mt-1">{item.description}</div>
-                </button>
+                <div key={item.id} className="flex items-start gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setLibraryId(item.id)}
+                    className={`ios-card flex-1 p-4 border ios-btn text-left ${
+                      selected ? 'border-white/30 bg-white/10' : 'border-white/5'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="text-white font-semibold">{item.name}</div>
+                      <span className="text-[10px] text-gray-500">
+                        真心话 {item.truth.length} · 大冒险 {item.dare.length}
+                      </span>
+                    </div>
+                    <div className="text-xs text-gray-500 mt-1">{item.description}</div>
+                  </button>
+                  {!item.builtIn && (
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(item.id)}
+                      className="shrink-0 h-8 px-3 rounded-full bg-white/10 text-[11px] text-gray-300 ios-btn"
+                    >
+                      删除
+                    </button>
+                  )}
+                </div>
               );
             })}
           </div>
           <div className="flex-1" />
           <button
             type="button"
+            disabled={!library}
             onClick={start}
-            className="w-full h-14 bg-white rounded-full text-black font-semibold text-lg shadow-lg ios-btn mt-6"
+            className="w-full h-14 bg-white rounded-full text-black font-semibold text-lg shadow-lg ios-btn mt-6 disabled:opacity-40"
           >
             开始真心话大冒险
           </button>
         </>
       )}
 
-      {phase === 'playing' && currentPlayer && (
+      {phase === 'playing' && currentPlayer && library && (
         <>
           <div className="flex items-center justify-between mb-4">
             <span className="text-xs text-gray-500">第 {round} 轮 · {library.name}</span>

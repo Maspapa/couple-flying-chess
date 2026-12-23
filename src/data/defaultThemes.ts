@@ -1,4 +1,5 @@
 import { Theme } from '../types';
+import { EXTRA_DEFAULT_THEMES } from './extraThemes';
 
 const RAW_DEFAULT_THEMES: Omit<Theme, 'audience'>[] = [
   {
@@ -280,7 +281,10 @@ const RAW_DEFAULT_THEMES: Omit<Theme, 'audience'>[] = [
   }
 ];
 
-export const DEFAULT_THEMES: Theme[] = RAW_DEFAULT_THEMES.map(theme => ({
-  ...theme,
-  audience: 'common'
-}));
+export const DEFAULT_THEMES: Theme[] = [
+  ...RAW_DEFAULT_THEMES.map(theme => ({
+    ...theme,
+    audience: 'common' as const
+  })),
+  ...EXTRA_DEFAULT_THEMES
+];
