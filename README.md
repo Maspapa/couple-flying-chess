@@ -102,7 +102,7 @@ JSON 扩展包格式：
 
 飞行棋进阶模式的默认棋盘和规则参考自 [jsntcheng/xxx_party_game](https://github.com/jsntcheng/xxx_party_game)，9 张主题棋盘来自 [lili0926/player](https://github.com/lili0926/player)。
 
-「随便聊聊」的话题整理自 Aron 36、[Frankie Cards](https://github.com/SonghaiFan/frankie-cards)、[心动一下](https://github.com/libaoxun688/heartbeat-for-two)、[我们之间](https://github.com/rockyanyan/between-us)、[双人房](https://github.com/csdsq/love-room)、[涩涩大富翁](https://github.com/RennAkira/spicy-monopoly)、[Just Us](https://github.com/harsha-nimmagadda/couple-games) 和 [Couple Questions](https://github.com/lvheguo5-hub/couple-questions)。已做去重、英文汉化，并排除明显依赖国外文化背景的题目；同时移除了异地/长期分开相关的题目。成人向题目保留但带 18+ 标记。
+「随便聊聊」的话题整理自 Aron 36、[Frankie Cards](https://github.com/SonghaiFan/frankie-cards)、[心动一下](https://github.com/libaoxun688/heartbeat-for-two)、[我们之间](https://github.com/rockyanyan/between-us)、[双人房](https://github.com/csdsq/love-room)、[涩涩大富翁](https://github.com/RennAkira/spicy-monopoly)、[Just Us](https://github.com/harsha-nimmagadda/couple-games) 和 [Couple Questions](https://github.com/lvheguo5-hub/couple-questions)。已做去重、英文来源口语化润色，并排除明显依赖国外文化背景的题目；同时移除了异地/长期分开相关的题目。成人向题目保留但带 18+ 标记。
 
 ## 🛠️ 技术栈
 
